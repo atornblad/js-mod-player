@@ -20,9 +20,9 @@ const map = function* (iterator, func) {
     }
 }
 
-const notePerPeriod = [...map(range(0, 65535), p => 
+const notePerPeriod = [...map(range(0, 65535), p =>
     p < 124 ? null :
-    24 + Math.round(12 * Math.log2(428 / p))
+        24 + Math.round(12 * Math.log2(428 / p))
 )];
 
 export class ModPlayer {
@@ -33,27 +33,29 @@ export class ModPlayer {
         this[GAIN] = null;
         this[WORKLET] = null;
         this[ROW_CALLBACKS] = [];
-        this[SINGLE_CALLBACKS] = { };
+        this[SINGLE_CALLBACKS] = {};
         this[STOP_CALLBACKS] = [];
         this[ALL_NOTES_CALLBACKS] = [];
     }
 
     /// Loads an Amiga ProTracker MOD filed from a given url
-    async load(url) {
+    async load (url) {
         if (this[WORKLET]) this.unload();
 
         this.mod = await loadMod(url);
         if (!this[AUDIO]) this[AUDIO] = new AudioContext();
         this[GAIN] = this[AUDIO].createGain();
         this[GAIN].gain.value = 0.3;
-        await this[AUDIO].audioWorklet.addModule('./mod-player-worklet.js');
+        const moduleUrl = import.meta.url;
+        const workletUrl = new URL('mod-player-worklet.js', moduleUrl);
+        await this[AUDIO].audioWorklet.addModule(workletUrl.pathname);
         this[WORKLET] = new AudioWorkletNode(this[AUDIO], 'mod-player-worklet');
         this[WORKLET].connect(this[GAIN]).connect(this[AUDIO].destination);
 
         this[WORKLET].port.onmessage = this.onmessage.bind(this);
     }
 
-    onmessage(event) {
+    onmessage (event) {
         const { data } = event;
         switch (data.type) {
             case 'row':
@@ -93,7 +95,7 @@ export class ModPlayer {
     /// The row is the row index within that block
     /// The callback for watchRows must have the following signature:
     /// callbackFunc(position,row)
-    watchRows(callback) {
+    watchRows (callback) {
         this[WORKLET].port.postMessage({
             type: 'enableRowSubscription'
         });
@@ -103,11 +105,11 @@ export class ModPlayer {
     /// Subscribes to a single row
     /// The callback for watch must have the following signature:
     /// callbackFunc()
-    watch(position, row, callback) {
+    watch (position, row, callback) {
         this[WORKLET].port.postMessage({
             type: 'enableRowSubscription'
         });
-        
+
         // Store the callback in a dictionary
         const key = position + ':' + row;
 
@@ -124,7 +126,7 @@ export class ModPlayer {
     /// Subscribes to when music stops playing
     /// The callback for watch must have the following signature:
     /// callbackFunc()
-    watchStop(callback) {
+    watchStop (callback) {
         this[WORKLET].port.postMessage({
             type: 'enableStopSubscription'
         });
@@ -134,7 +136,7 @@ export class ModPlayer {
     /// Subscribes to all individual notes starting
     /// The callback for watchNotes must have the following signature:
     /// callbackFunc( { channel: 1..4, sample: 1..32, volume: 1..64, note: -63..45 } )
-    watchNotes(callback) {
+    watchNotes (callback) {
         this[WORKLET].port.postMessage({
             type: 'enableNoteSubscription'
         });
@@ -142,7 +144,7 @@ export class ModPlayer {
     }
 
     /// Unloads a MOD file and removes all subscriptions
-    unload() {
+    unload () {
         if (this.playing) this.stop();
         if (!this[WORKLET]) return;
 
@@ -153,12 +155,12 @@ export class ModPlayer {
         this[AUDIO] = null;
         this[WORKLET] = null;
         this[ROW_CALLBACKS] = [];
-        this[SINGLE_CALLBACKS] = { };
-        this[ALL_NOTES_CALLBACKS] = [ ];
+        this[SINGLE_CALLBACKS] = {};
+        this[ALL_NOTES_CALLBACKS] = [];
     }
 
     /// Starts the playback of a MOD file from position 0, row 0
-    play() {
+    play () {
         if (this.playing) return;
         if (!this[WORKLET]) return;
 
@@ -173,7 +175,7 @@ export class ModPlayer {
     }
 
     /// Stops the playback
-    stop() {
+    stop () {
         if (!this.playing) return;
 
         this[WORKLET].port.postMessage({
@@ -184,7 +186,7 @@ export class ModPlayer {
     }
 
     /// Resumes the playback of a MOD file from the last stop() positio
-    resume() {
+    resume () {
         if (this.playing) return;
 
         this[WORKLET].port.postMessage({
@@ -195,7 +197,7 @@ export class ModPlayer {
     }
 
     /// Immediately jumps to a specific position and row
-    setRow(position, row) {
+    setRow (position, row) {
         this[WORKLET].port.postMessage({
             type: 'setRow',
             position: position,
@@ -204,7 +206,7 @@ export class ModPlayer {
     }
 
     /// Sets the playback volume
-    setVolume(volume) {
+    setVolume (volume) {
         this[GAIN].gain.value = volume;
     }
 }

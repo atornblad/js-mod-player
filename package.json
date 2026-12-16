@@ -1,0 +1,24 @@
+{
+  "name": "mod-player",
+  "version": "1.0.0",
+  "description": "A MOD player, developed in vanilla JavaScript using modern (2022) Web Audio and Audio Worklet APIs",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "demo": "ws --open",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "audio",
+    "player",
+    "mod"  ],
+  "repository": "https://github.com/atornblad/js-mod-player/",
+  "author": "Anders Tornblad",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "devDependencies": {
+    "local-web-server": "^5.4.2"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  }
+}
