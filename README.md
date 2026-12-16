@@ -2,7 +2,8 @@
 
 This is a MOD player, developed in vanilla JavaScript using modern (2022) Web Audio and Audio Worklet APIs.
 
-Try it out live on my [GitHub Page](https://atornblad.github.io/js-mod-player).
+Try it out live on my [GitHub Page](https://atornblad.github.io/js-mod-player). Note:
+you can also try it out locally, in a cloned/downloaded repo, by running `npm run demo`.
 
 Read about how it was made on [my Blog](https://atornblad.se/javascript-mod-player).
 
